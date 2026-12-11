@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DRT net-worth snapshot</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,500;1,500&family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* VOICE: calm, private, precise; a balance sheet you keep for yourself.
+   IDEA: a one-page personal balance sheet, owned on the left, owed in the middle, the result on the right.
+   PICTURE: the live net-worth figure, large, with a percentage mix bar that feeds the Defense Page.
+   COLOUR and TYPE: DRT sales-page system: near-black, ivory, champagne gold, teal; Bodoni Moda figures, Manrope text, JetBrains Mono labels.
+   LAYOUT: three columns above 900px, stacked below; history table beneath. */
+:root{color-scheme:light dark;--bg:light-dark(#F2EDE4,#0B0B0C);--card:light-dark(#F8F5EF,#141416);--ink:light-dark(#0B0B0C,#F2EDE4);--soft:light-dark(#3A3833,#C9C4BA);--line:light-dark(#C8BFAE,#2A2A2D);--gold:#CDAE7A;--teal:light-dark(#0E6B63,#4CC2B2);--navy:#0B0B0C}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Manrope',Arial,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:'Bodoni Moda',Georgia,serif;font-weight:500;line-height:1.05;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:#0B0B0C;color:#F2EDE4;border-bottom:1px solid #CDAE7A}
+.top .band{padding-block:22px}
+.top h1{font-size:clamp(30px,4vw,44px)}
+.top p{margin:6px 0 0;color:#C9C4BA;max-width:70ch}
+.eyb{font:500 12px 'JetBrains Mono',monospace;letter-spacing:2px;color:#4CC2B2;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px}
+.card h2{font-size:26px;margin-bottom:12px}
+label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+label span{color:var(--soft)}
+input{width:9.5em;font:16px 'Manrope',sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-align:right;min-height:44px}
+input:focus-visible,button:focus-visible{outline:3px solid #CDAE7A;outline-offset:2px}
+.sum{display:flex;justify-content:space-between;font-weight:600;padding-top:10px}
+.result .big{font-size:clamp(44px,6vw,64px);color:var(--ink)}
+.result .cap{color:var(--soft);font-size:14px}
+.mixbar{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:14px 0 8px;background:var(--line)}
+.mixbar i{display:block;height:100%}
+.legend{list-style:none;padding:0;margin:0;font-size:14px}
+.legend li{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+.legend b{font-weight:600}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.flag{margin-top:12px;font-size:14px;padding:10px 12px;border-left:2px solid var(--teal);background:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+button{font:600 15px 'Manrope',sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:#CDAE7A;color:#0B0B0C;border-color:#CDAE7A;letter-spacing:1px;text-transform:uppercase;border-radius:0}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+</style>
+<header class="top"><div class="band">
+<p class="eyb">DR. RADIANCE TRADES · FOUNDING MEMBERS TOOL</p>
+<h1>Your net-worth snapshot</h1>
+<p>Fill it in monthly or quarterly. Everything stays in this browser on this device; nothing is sent to DRT. For your Defense Page, share the <b>percentages</b>, never the dollar amounts.</p>
+</div></header>
+
+<main class="band">
+<div class="grid">
+<section class="card" aria-labelledby="own"><h2 id="own">What I own</h2><div id="assets"></div><div class="sum"><span>Total owned</span><span id="ta">$0</span></div></section>
+<section class="card" aria-labelledby="owe"><h2 id="owe">What I owe</h2><div id="debts"></div><div class="sum"><span>Total owed</span><span id="td">$0</span></div>
+<h2 style="font-size:22px;margin-top:22px">My investing mix</h2><div id="mix"></div><div class="sum"><span>Total invested</span><span id="ti">$0</span></div></section>
+<section class="card result" aria-live="polite"><p class="cap">Net worth today</p><p class="big" id="nw">$0</p><p class="cap" id="chg">Save a snapshot to track the change.</p>
+<div class="mixbar" id="bar"></div><ul class="legend" id="leg"></ul>
+<div class="flag" id="caps"></div>
+<div class="row"><button class="pri" id="save">Save snapshot</button><button id="copy">Copy percentages</button><button id="clear">Clear entries</button></div>
+<p class="note" id="msg"></p>
+</section>
+</div>
+</main>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--soft);font:500 12px 'JetBrains Mono',monospace;letter-spacing:1px;text-transform:uppercase}
+.hist h2{font-size:26px;margin-bottom:10px}
+.scroll{overflow-x:auto}
+.del{min-height:36px;padding:0 10px;font-size:13px}
+footer{font-size:12px;color:var(--soft)}
+</style>
+<section class="band hist"><h2>My snapshots</h2>
+<div class="scroll"><table><thead><tr><th>Date</th><th>Net worth</th><th>Change</th><th>Index %</th><th>Trading % of NW</th><th>Largest % of NW</th><th></th></tr></thead><tbody id="hist"><tr><td colspan="7">No snapshots yet. Your first one is your baseline.</td></tr></tbody></table></div>
+</section>
+<footer class="band">Dr. Radiance Trades · Founding Members tool. Educational only, not financial, tax or investment advice. Values are your own estimates.</footer>
+
+<script>
+{
+const A=[['cash','Cash and savings'],['brok','Brokerage accounts'],['ret','Retirement (401(k), IRA)'],['hsa','HSA and other investments'],['home','Home value'],['oth','Other assets (vehicle, business)']];
+const D=[['mort','Mortgage'],['auto','Auto loans'],['stud','Student loans'],['card','Credit cards'],['odebt','Other debt']];
+const M=[['idx','Anchor index funds','#CDAE7A'],['qual','Quality picks','#4CC2B2'],['inc','Income (dividends, bonds, T-bills)','#0E6B63'],['trad','Trading capital','#8C887F'],['icash','Cash waiting to invest','#E9E2D5'],['big','Largest single position','']];
+const KEY='drt-networth-v1';
+let st={v:{},snaps:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.v)st=s}catch(e){}
+const fmt=n=>(n<0?'−$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US');
+const pct=(a,b)=>b>0?Math.round(a/b*100):0;
+const field=([k,l])=>`<label for="f-${k}"><span>${l}</span><input id="f-${k}" inputmode="decimal" placeholder="0" data-k="${k}"></label>`;
+document.getElementById('assets').innerHTML=A.map(field).join('');
+document.getElementById('debts').innerHTML=D.map(field).join('');
+document.getElementById('mix').innerHTML=M.map(field).join('');
+const inputs=[...document.querySelectorAll('input[data-k]')];
+inputs.forEach(i=>{if(st.v[i.dataset.k])i.value=st.v[i.dataset.k];i.addEventListener('input',()=>{st.v[i.dataset.k]=i.value;persist();calc()})});
+const num=k=>{const x=parseFloat(String(st.v[k]||'').replace(/[^0-9.\-]/g,''));return isNaN(x)?0:x};
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function totals(){const ta=A.reduce((s,[k])=>s+num(k),0),td=D.reduce((s,[k])=>s+num(k),0);const ti=M.slice(0,5).reduce((s,[k])=>s+num(k),0);return{ta,td,ti,nw:ta-td}}
+function calc(){
+ const t=totals();
+ document.getElementById('ta').textContent=fmt(t.ta);document.getElementById('td').textContent=fmt(t.td);document.getElementById('ti').textContent=fmt(t.ti);document.getElementById('nw').textContent=fmt(t.nw);
+ const last=st.snaps[st.snaps.length-1];
+ document.getElementById('chg').textContent=last?`Since ${last.d}: ${t.nw>=last.nw?'+':''}${last.nw?Math.round((t.nw-last.nw)/Math.abs(last.nw)*100):0}%`:'Save a snapshot to track the change.';
+ const parts=M.slice(0,5);
+ document.getElementById('bar').innerHTML=parts.map(([k,,c])=>`<i style="width:${pct(num(k),t.ti)}%;background:${c}"></i>`).join('');
+ document.getElementById('leg').innerHTML=parts.map(([k,l,c])=>`<li><span><span class="sw" style="background:${c}"></span>${l}</span><b>${pct(num(k),t.ti)}%</b></li>`).join('');
+ const tr=pct(num('trad'),t.nw),bg=pct(num('big'),t.nw),dr=pct(t.td,t.ta);
+ document.getElementById('caps').innerHTML=`<b>For your Defense Page</b><br>Trading capital: <b>${tr}%</b> of net worth<br>Largest position: <b>${bg}%</b> of net worth<br>Debt: <b>${dr}%</b> of what you own`;
+ return t;
+}
+function share(){const t=totals();return `My split: anchor index ${pct(num('idx'),t.ti)}% · quality picks ${pct(num('qual'),t.ti)}% · income ${pct(num('inc'),t.ti)}% · trading ${pct(num('trad'),t.ti)}% · cash ${pct(num('icash'),t.ti)}%\nTrading capital: ${pct(num('trad'),t.nw)}% of net worth · Largest position: ${pct(num('big'),t.nw)}% of net worth`}
+function renderHist(){
+ const tb=document.getElementById('hist');
+ if(!st.snaps.length){tb.innerHTML='<tr><td colspan="7">No snapshots yet. Your first one is your baseline.</td></tr>';return}
+ tb.innerHTML=st.snaps.map((s,i)=>{const p=st.snaps[i-1];const c=p&&p.nw?Math.round((s.nw-p.nw)/Math.abs(p.nw)*100):null;return `<tr><td>${s.d}</td><td>${fmt(s.nw)}</td><td>${c===null?'Baseline':(c>=0?'+':'')+c+'%'}</td><td>${s.idx}%</td><td>${s.tr}%</td><td>${s.bg}%</td><td><button class="del" data-i="${i}" aria-label="Delete snapshot ${s.d}">Delete</button></td></tr>`}).reverse().join('');
+}
+const msg=t=>{document.getElementById('msg').textContent=t;setTimeout(()=>document.getElementById('msg').textContent='',3500)};
+document.getElementById('save').addEventListener('click',()=>{const t=calc();const n=new Date();const d=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;st.snaps.push({d,nw:t.nw,idx:pct(num('idx'),t.ti),tr:pct(num('trad'),t.nw),bg:pct(num('big'),t.nw)});persist();renderHist();calc();msg('Snapshot saved in this browser.')});
+document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(share());msg('Percentages copied, no dollar amounts.')}catch(e){msg(share())}});
+document.getElementById('clear').addEventListener('click',()=>{st.v={};inputs.forEach(i=>i.value='');persist();calc();msg('Entries cleared. Saved snapshots are kept.')});
+document.getElementById('hist').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;st.snaps.splice(+b.dataset.i,1);persist();renderHist();calc()});
+calc();renderHist();
+}
+</script>
+</body>
+</html>
